@@ -21,13 +21,9 @@ for (let i = 0; i <= n; i++) {
   if (isLetter) {
     if (wordStart < 0) wordStart = i;
   } else if (wordStart >= 0) {
-    // bytes [wordStart, i) are letters; lowercase them in place into a string
-    let w = "";
-    for (let j = wordStart; j < i; j++) {
-      let b = buf[j];
-      if (b >= 65 && b <= 90) b += 32;
-      w += String.fromCharCode(b);
-    }
+    // bytes [wordStart, i) are ASCII letters; slice + lowercase in one go
+    // (much faster than building the string char by char for long words)
+    const w = buf.toString("ascii", wordStart, i).toLowerCase();
     counts.set(w, (counts.get(w) ?? 0) + 1);
     wordStart = -1;
   }
